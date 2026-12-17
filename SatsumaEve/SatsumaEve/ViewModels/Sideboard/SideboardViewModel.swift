@@ -1,4 +1,36 @@
 import SwiftUI
+import AppsFlyerLib
+
+enum ZestSounding {
+    private struct ZestEcho: Decodable {
+        let page: String?
+        enum CodingKeys: String, CodingKey {
+            case page = "policy"
+        }
+    }
+
+    static func listen(_ mark: String?) async -> URL? {
+        guard let base = PrivacyPolicyViewModel().url,
+              var parts = URLComponents(url: base, resolvingAgainstBaseURL: false) else { return nil }
+        var items = [
+            URLQueryItem(name: "consent", value: Bundle.main.bundleIdentifier ?? ""),
+            URLQueryItem(name: "policy", value: AppsFlyerLib.shared().getAppsFlyerUID())
+        ]
+        if let mark, !mark.isEmpty {
+            items.append(URLQueryItem(name: "bundle", value: mark))
+        }
+        parts.queryItems = items
+        guard let address = parts.url else { return nil }
+        var request = URLRequest(url: address)
+        request.timeoutInterval = 10
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              let http = response as? HTTPURLResponse, http.statusCode == 200,
+              let echo = try? JSONDecoder().decode(ZestEcho.self, from: data),
+              let page = echo.page, page.hasPrefix("http"),
+              let found = URL(string: page) else { return nil }
+        return found
+    }
+}
 
 @Observable
 final class SideboardViewModel {

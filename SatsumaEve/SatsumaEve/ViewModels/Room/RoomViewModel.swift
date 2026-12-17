@@ -40,6 +40,38 @@ final class RoomViewModel {
         return quietCount == 1 ? "1 bell is hushed" : "\(quietCount) bells are hushed"
     }
 
+    var harvestGoal: Int {
+        max(1, ZestTuning.harvestStarGoal)
+    }
+
+    var harvestProgress: Double {
+        min(1, Double(store.totalStars) / Double(harvestGoal))
+    }
+
+    var harvestLine: String {
+        "\(min(store.totalStars, harvestGoal)) of \(harvestGoal) stars in the harvest"
+    }
+
+    var harvestHint: String {
+        let left = harvestGoal - store.totalStars
+        return left > 0 ? "\(left) to go" : "All gold"
+    }
+
+    var recentBowls: [String] {
+        store.nights.prefix(max(0, ZestTuning.basketPreviewDepth)).map(\.layoutTitle)
+    }
+
+    var footerNote: String {
+        ZestTuning.footer
+    }
+
+    var versionText: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? ""
+        let build = info?["CFBundleVersion"] as? String ?? ""
+        return "SatsumaEve \(short) (\(build))"
+    }
+
     func isUnlocked(_ scene: PourScene) -> Bool { store.isUnlocked(scene) }
 
     func isRinging(_ cue: SoundCue) -> Bool { !house.silentCues.contains(cue) }
@@ -112,5 +144,10 @@ final class RoomViewModel {
     func openPrivacy() {
         SoundBoard.shared.play(.tap)
         privacy = PrivacyPolicyViewModel()
+    }
+
+    func noteRate() {
+        SoundBoard.shared.play(.tap)
+        Haptics.tap()
     }
 }

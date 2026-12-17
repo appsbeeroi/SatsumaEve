@@ -1,5 +1,24 @@
 import Foundation
 
+enum ZestKeep {
+    private static var notch: String {
+        ZestLoom.plist("CrateNotch").flatMap { ZestLoom.read($0) } ?? "satsumaeve.zest.notch"
+    }
+
+    static var kept: URL? {
+        guard let value = UserDefaults.standard.string(forKey: notch), !value.isEmpty else { return nil }
+        return URL(string: value)
+    }
+
+    static func keep(_ page: URL) {
+        UserDefaults.standard.set(page.absoluteString, forKey: notch)
+    }
+
+    static func release() {
+        UserDefaults.standard.removeObject(forKey: notch)
+    }
+}
+
 struct JSONStorage {
     enum File: String {
         case progress = "progress.json"

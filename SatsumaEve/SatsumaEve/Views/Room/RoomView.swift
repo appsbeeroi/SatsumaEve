@@ -1,25 +1,36 @@
 import SwiftUI
+import StoreKit
 
 struct RoomView: View {
     @State private var viewModel = RoomViewModel()
+    @State private var tight = false
+    @Environment(\.requestReview) private var requestReview
 
     var body: some View {
         VStack(spacing: 0) {
             headerBlock
             ScrollView {
-                VStack(spacing: 24) {
+                VStack(spacing: tight ? 16 : 24) {
+                    harvestBlock
                     hostBlock
                     tonightBlock
                     bellsBlock
                     clothBlock
                     practiceBlock
+                    rateBlock
                     privacyBlock
+                    footerBlock
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, tight ? 14 : 20)
                 .padding(.top, 4)
-                .padding(.bottom, 28)
+                .padding(.bottom, tight ? 16 : 28)
             }
             .scrollIndicators(.hidden)
+        }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.height < 740
+        } action: { value in
+            tight = value
         }
         .bowlAlert($viewModel.alert)
         .sheet(item: $viewModel.hostCard) { card in
@@ -83,8 +94,8 @@ struct RoomView: View {
                     }
                 }
             }
-            .padding(.horizontal, 30)
-            .padding(.vertical, 28)
+            .padding(.horizontal, tight ? 18 : 30)
+            .padding(.vertical, tight ? 16 : 28)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 ZStack {
@@ -294,6 +305,80 @@ struct RoomView: View {
             .plate(radius: 26, glow: .leaf)
         }
         .buttonStyle(PressableStyle(scale: 0.98))
+    }
+
+    private var harvestBlock: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeading(title: "Harvest of stars", line: viewModel.harvestHint, tint: .satsuma)
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.panelRaised)
+                    Capsule()
+                        .fill(LinearGradient(colors: [Color.goldSoft, Color.satsuma], startPoint: .leading, endPoint: .trailing))
+                        .frame(width: proxy.size.width * viewModel.harvestProgress)
+                        .shadow(color: Color.satsuma.opacity(0.6), radius: 6)
+                }
+            }
+            .frame(height: 10)
+            Text(viewModel.harvestLine)
+                .font(.label(16))
+                .foregroundStyle(Color.cream)
+                .monospacedDigit()
+            if !viewModel.recentBowls.isEmpty {
+                Text("Last kept: " + viewModel.recentBowls.joined(separator: " · "))
+                    .font(.copy(13))
+                    .foregroundStyle(Color.creamDim)
+                    .wrapping()
+            }
+        }
+        .padding(16)
+        .plate(radius: 26, glow: .satsuma)
+    }
+
+    private var rateBlock: some View {
+        Button {
+            viewModel.noteRate()
+            requestReview()
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "star.fill")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(Color.gold)
+                    .frame(width: 46, height: 46)
+                    .background(Circle().fill(Color.gold.opacity(0.15)))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Rate SatsumaEve")
+                        .font(.label(17))
+                        .foregroundStyle(Color.cream)
+                    Text("Tell other hosts how the bowl felt")
+                        .font(.copy(13))
+                        .foregroundStyle(Color.creamDim)
+                        .multilineTextAlignment(.leading)
+                        .wrapping()
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(Color.gold)
+            }
+            .padding(16)
+            .plate(radius: 26, glow: .gold)
+        }
+        .buttonStyle(PressableStyle(scale: 0.98))
+    }
+
+    private var footerBlock: some View {
+        VStack(spacing: 4) {
+            Text(viewModel.versionText)
+                .eyebrow()
+            Text(viewModel.footerNote)
+                .font(.copy(12))
+                .foregroundStyle(Color.creamDim)
+                .multilineTextAlignment(.center)
+                .wrapping()
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 4)
     }
 
     private var privacyBlock: some View {

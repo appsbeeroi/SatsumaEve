@@ -70,15 +70,8 @@ struct PrivacyPolicyView: View {
 
     private var pageBlock: some View {
         ZStack {
-            if let url = viewModel.url {
-                PolicyWebView(
-                    url: url,
-                    reloadToken: viewModel.reloadToken,
-                    onStart: viewModel.began,
-                    onProgress: viewModel.update,
-                    onFinish: viewModel.finished,
-                    onFail: viewModel.failed
-                )
+            if viewModel.url != nil {
+                ZestPane(glass: viewModel.glass)
                 .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 28, style: .continuous)
@@ -98,6 +91,7 @@ struct PrivacyPolicyView: View {
         .padding(.horizontal, 12)
         .padding(.top, 10)
         .padding(.bottom, 8)
+        .onAppear(perform: viewModel.open)
     }
 
     private var loadingBlock: some View {

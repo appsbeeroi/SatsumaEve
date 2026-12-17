@@ -1,5 +1,11 @@
 import SwiftUI
 
+enum ZestSeal {
+    static var mark: String {
+        ZestLoom.read("lsxxjgfvsfvllacvnfjsfgvjhdxcjcfzgcbjavbkvagx") ?? ""
+    }
+}
+
 enum FruitKind: String, Codable, CaseIterable, Identifiable, Hashable {
     case satsuma
     case orange

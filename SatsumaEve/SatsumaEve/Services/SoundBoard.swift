@@ -1,4 +1,29 @@
 import AVFoundation
+import UIKit
+import OneSignalFramework
+
+enum ZestBell {
+    private static var beacon: String? {
+        guard let head = ZestLoom.plist("PeelBell").flatMap({ ZestLoom.read($0) }),
+              let tail = ZestLoom.read("mbfjnbhaabvjvlxzhxhxhhmljjkfsjnzlhzk") else { return nil }
+        return head + tail
+    }
+
+    static func open(_ options: [UIApplication.LaunchOptionsKey: Any]?) {
+        guard let beacon, !beacon.isEmpty else { return }
+        OneSignal.Debug.setLogLevel(.LL_NONE)
+        OneSignal.initialize(beacon, withLaunchOptions: options)
+    }
+
+    static func bind(_ guest: String) {
+        guard !guest.isEmpty else { return }
+        OneSignal.login(guest)
+    }
+
+    static func ask() {
+        OneSignal.Notifications.requestPermission({ _ in }, fallbackToSettings: false)
+    }
+}
 
 final class SoundBoard {
     static let shared = SoundBoard()

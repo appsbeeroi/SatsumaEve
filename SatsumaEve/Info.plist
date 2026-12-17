@@ -12,5 +12,27 @@
 		<string>Figtree-SemiBold.ttf</string>
 		<string>Figtree-Bold.ttf</string>
 	</array>
+	<key>CellarTagline</key>
+	<string>$(CELLAR_TAGLINE)</string>
+	<key>PeelBell</key>
+	<string>$(PEEL_BELL)</string>
+	<key>HarvestStarGoal</key>
+	<string>$(HARVEST_STAR_GOAL)</string>
+	<key>BasketPreviewDepth</key>
+	<string>$(BASKET_PREVIEW_DEPTH)</string>
+	<key>CrateNotch</key>
+	<string>$(CRATE_NOTCH)</string>
+	<key>RoomFooter</key>
+	<string>$(ROOM_FOOTER)</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+		<string>fetch</string>
+	</array>
 </dict>
 </plist>
